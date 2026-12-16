@@ -12,11 +12,10 @@ model = AutoModelForCausalLM.from_pretrained(MODEL_NAME)
 # GPT-2 does not have a separate padding token.
 tokenizer.pad_token = tokenizer.eos_token
 
-prompt = """Customer: My order is late.
+prompt = """
+Customer: My order is late.
 Support: Hello! We're sorry your order is delayed. Please share your order number so we can check its status and help you.
-
-Customer: I want to exchange my dress because it is too small.
-Support:"""
+"""
 
 inputs = tokenizer(prompt, return_tensors="pt")
 
