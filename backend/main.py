@@ -7,7 +7,15 @@ import numpy as np
 from sentence_transformers import SentenceTransformer
 
 from fastapi import FastAPI, HTTPException, Query
+from pydantic import BaseModel
+from requests.exceptions import RequestException
+
+from ai_service import generate_reply
+
 from fastapi.middleware.cors import CORSMiddleware
+
+class DraftRequest(BaseModel):
+    ticket_id: int
 
 
 # --------------------------------------------------
@@ -286,3 +294,54 @@ def find_similar_tickets(
         "query": search_text,
         "results": results,
     }
+
+# --------------------------------------------------
+# 9. AI draft reply generation endpoint
+# --------------------------------------------------
+
+@app.post("/draft")
+def generate_ticket_draft(request: DraftRequest):
+    """Generate an AI customer-support reply for a selected ticket."""
+
+    # Retrieve the selected ticket from SQLite.
+    with closing(get_database_connection()) as connection:
+
+        ticket = connection.execute(
+            """
+            SELECT id, customer_name, customer_email, subject, body, date
+            FROM tickets
+            WHERE id = ?
+            """,
+            (request.ticket_id,),
+        ).fetchone()
+
+    # Check whether the ticket exists.
+    if ticket is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Ticket not found.",
+        )
+
+    ticket = dict(ticket)
+
+    try:
+        # Generate a reply using the customer's message.
+        draft = generate_reply(ticket["body"])
+
+        return {
+            "ticket_id": ticket["id"],
+            "subject": ticket["subject"],
+            "draft": draft,
+        }
+
+    except RequestException:
+        raise HTTPException(
+            status_code=503,
+            detail="Could not connect to the AI model. Check Ollama.",
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=str(error),
+        )
