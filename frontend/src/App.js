@@ -17,6 +17,11 @@ function App() {
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState('');
   const [hasSearched, setHasSearched] = useState(false);
+  // AI reply generation state
+  const [selectedTicketId, setSelectedTicketId] = useState('');
+  const [generatedDraft, setGeneratedDraft] = useState('');
+  const [draftLoading, setDraftLoading] = useState(false);
+  const [draftError, setDraftError] = useState('');
 
   // Fetch paginated tickets
   useEffect(() => {
@@ -95,6 +100,46 @@ function App() {
       setSearchLoading(false);
     }
   };
+  
+  // Generate AI reply for selected ticket
+const handleGenerateDraft = async () => {
+  if (!selectedTicketId) {
+    setDraftError('Please select a ticket first.');
+    return;
+  }
+
+  setDraftLoading(true);
+  setDraftError('');
+  setGeneratedDraft('');
+
+  try {
+    const response = await fetch('http://127.0.0.1:8000/draft', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        ticket_id: Number(selectedTicketId),
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        typeof data.detail === 'string'
+          ? data.detail
+          : 'Failed to generate AI reply.'
+      );
+    }
+
+    setGeneratedDraft(data.draft);
+  } catch (err) {
+    setDraftError(err.message);
+  } finally {
+    setDraftLoading(false);
+  }
+};
 
   return (
     <div className="app">
@@ -186,7 +231,64 @@ function App() {
             </div>
           )}
         </section>
+          {/* AI Reply Generation */}
+<section className="draft-section">
+  <h2>AI Reply Generation</h2>
 
+  <p>
+    Select a customer ticket and generate a professional
+    support reply using AI.
+  </p>
+
+  <div className="draft-controls">
+    <select
+      value={selectedTicketId}
+      onChange={(event) => {
+        setSelectedTicketId(event.target.value);
+        setGeneratedDraft('');
+        setDraftError('');
+      }}
+    >
+      <option value="">Select a customer ticket</option>
+
+      {tickets.map((ticket) => (
+        <option key={ticket.id} value={ticket.id}>
+          #{ticket.id} - {ticket.subject}
+        </option>
+      ))}
+    </select>
+
+    <button
+      onClick={handleGenerateDraft}
+      disabled={draftLoading || !selectedTicketId}
+    >
+      {draftLoading ? 'Generating...' : 'Generate AI Reply'}
+    </button>
+  </div>
+
+  {draftError && (
+    <p className="error">{draftError}</p>
+  )}
+
+  {draftLoading && (
+    <p className="loading-message">
+      AI is preparing a customer-support reply...
+    </p>
+  )}
+
+  {generatedDraft && (
+    <div className="generated-draft">
+      <h3>Generated Reply</h3>
+
+      <textarea
+        value={generatedDraft}
+        readOnly
+        rows={10}
+        aria-label="Generated customer support reply"
+      />
+    </div>
+  )}
+</section>
         {/* Existing Ticket Dashboard */}
         <section className="tickets-section">
           <h2>Customer Tickets</h2>
