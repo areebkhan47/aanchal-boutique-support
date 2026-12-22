@@ -1,16 +1,23 @@
 from ai_service import generate_reply
 
-customer_message = (
-    "My dress is too small. Can I exchange it?"
-)
+test_cases = [
+    "My dress is too small. Can I exchange it?",
+    "I received a damaged dress and want my money back.",
+    "My order has not arrived yet. Please help me."
+]
 
-try:
-    reply = generate_reply(customer_message)
+for number, message in enumerate(test_cases, start=1):
 
-    print("\nGenerated Customer Reply:\n")
-    print(reply)
+    print(f"\n{'=' * 50}")
+    print(f"TEST CASE {number}")
+    print(f"Customer: {message}")
 
-    print("\nWord Count:", len(reply.split()))
+    try:
+        reply = generate_reply(message)
 
-except Exception as error:
-    print("\nError:", error)
+        print("\nGenerated Reply:")
+        print(reply)
+        print("\nWord Count:", len(reply.split()))
+
+    except Exception as error:
+        print("\nError:", error)

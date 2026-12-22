@@ -3,3 +3,4 @@ uvicorn[standard]
 Faker
 sentence-transformers
 faiss-cpu
+requests
