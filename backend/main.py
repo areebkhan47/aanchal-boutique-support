@@ -14,6 +14,8 @@ from ai_service import generate_reply
 
 from fastapi.middleware.cors import CORSMiddleware
 
+from safety import check_safety, SAFE_FALLBACK
+
 class DraftRequest(BaseModel):
     ticket_id: int
 
@@ -327,6 +329,9 @@ def generate_ticket_draft(request: DraftRequest):
     try:
         # Generate a reply using the customer's message.
         draft = generate_reply(ticket["body"])
+        # Check generated reply for unsafe content
+        if not check_safety(draft):
+            draft = SAFE_FALLBACK
 
         return {
             "ticket_id": ticket["id"],
