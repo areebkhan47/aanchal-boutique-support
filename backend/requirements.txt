@@ -4,3 +4,4 @@ Faker
 sentence-transformers
 faiss-cpu
 requests
+pytest
