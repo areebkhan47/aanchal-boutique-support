@@ -56,33 +56,30 @@ def generate_reply(customer_message):
 You are a professional customer support representative
 for Aanchal Boutique.
 
-CUSTOMER MESSAGE:
+Customer message:
 {customer_message}
 
-Write a customer support reply of 40 to 60 words.
+Write a polite, empathetic and professional reply of
+40 to 50 words.
 
-RULES:
-Be polite, warm, empathetic and professional.
+Rules:
+Start with Hello! or Thank you for contacting us.
 Acknowledge the customer's specific concern.
 Apologize when appropriate.
-Ask for the order number if needed.
-Explain that our team will review the request.
-Never promise or approve a refund, exchange or replacement.
-You may use customer details and order references explicitly provided in the message.
-Never invent customer names, order numbers or company policies.
-Do not use placeholders. Do not include a subject line or signature.
+Ask for the order number if necessary.
+Explain that our team can review the request.
+Never approve or promise refunds, exchanges or replacements.
+Never invent customer details or company policies.
+Do not claim any action has already been taken.
+Do not use placeholders, subject lines or signatures.
+Never invent order status or shipping information.
+Never claim an order is shipped, cancelled or approved unless explicitly stated.
+Never promise refunds, exchanges or returns.
+Write complete sentences.
+Finish the reply naturally.
+If necessary, keep the reply concise rather than leaving an incomplete sentence.
+
 Return only the reply.
-Start directly with "Hello!" or "Thank you for contacting us."
-Never write "Dear" followed by a blank name.
-Do not include email signatures or closing signatures.
-Do not claim that an order is already being reviewed.
-Do not promise a specific resolution or delivery.
-Never suggest that an exchange or replacement will be arranged.
-Never state or imply that a refund will be approved or processed.
-Never promise delivery, processing times, or a particular outcome.
-Only acknowledge the concern and request relevant information.
-Do not claim that an action has already been taken.
-Reply:
 """
 
     for attempt in range(3):
@@ -92,9 +89,10 @@ Reply:
                 "model": MODEL_NAME,
                 "prompt": prompt,
                 "stream": False,
+                "keep_alive": "10m",
                 "options": {
                     "temperature": 0.2,
-                    "num_predict": 160
+                    "num_predict": 100
                 }
             },
             timeout=120
