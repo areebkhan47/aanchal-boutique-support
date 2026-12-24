@@ -19,6 +19,10 @@ from safety import check_safety, SAFE_FALLBACK
 class DraftRequest(BaseModel):
     ticket_id: int
 
+class SaveReplyRequest(BaseModel):
+    ticket_id: int
+    reply_text: str
+
 
 # --------------------------------------------------
 # 1. File paths
@@ -114,6 +118,26 @@ def get_database_connection():
     connection.row_factory = sqlite3.Row
 
     return connection
+
+def create_replies_table():
+    """Create the replies table if it does not already exist."""
+
+    with closing(get_database_connection()) as connection:
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS replies (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ticket_id INTEGER NOT NULL,
+                reply_text TEXT NOT NULL,
+                approved_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (ticket_id) REFERENCES tickets(id)
+            )
+        """)
+
+        connection.commit()
+
+@app.on_event("startup")
+def initialize_replies_table():
+    create_replies_table()
 
 
 # --------------------------------------------------
@@ -350,3 +374,59 @@ def generate_ticket_draft(request: DraftRequest):
             status_code=422,
             detail=str(error),
         )
+
+# --------------------------------------------------
+# 10. Save approved reply endpoint
+# --------------------------------------------------
+
+@app.post("/save-reply")
+def save_reply(request: SaveReplyRequest):
+    """Save an edited and approved customer-support reply."""
+
+    reply_text = request.reply_text.strip()
+
+    if not reply_text:
+        raise HTTPException(
+            status_code=400,
+            detail="Reply text cannot be empty.",
+        )
+
+    if len(reply_text) > 10000:
+        raise HTTPException(
+            status_code=400,
+            detail="Reply text is too long.",
+        )
+
+    with closing(get_database_connection()) as connection:
+
+        # Verify that the ticket exists.
+        ticket = connection.execute(
+            "SELECT id FROM tickets WHERE id = ?",
+            (request.ticket_id,),
+        ).fetchone()
+
+        if ticket is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Ticket not found.",
+            )
+
+        # Save the approved reply.
+        cursor = connection.execute(
+            """
+            INSERT INTO replies (ticket_id, reply_text)
+            VALUES (?, ?)
+            """,
+            (request.ticket_id, reply_text),
+        )
+
+        connection.commit()
+
+        reply_id = cursor.lastrowid
+
+    return {
+        "message": "Reply saved successfully.",
+        "reply_id": reply_id,
+        "ticket_id": request.ticket_id,
+    }
+

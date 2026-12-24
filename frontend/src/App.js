@@ -22,6 +22,53 @@ function App() {
   const [generatedDraft, setGeneratedDraft] = useState('');
   const [draftLoading, setDraftLoading] = useState(false);
   const [draftError, setDraftError] = useState('');
+  // Save approved reply state
+  const [saveLoading, setSaveLoading] = useState(false);
+  const [saveMessage, setSaveMessage] = useState('');
+  const [saveError, setSaveError] = useState('');
+
+  // Save edited and approved reply
+const handleSaveReply = async () => {
+  if (!selectedTicketId || !generatedDraft.trim()) {
+    setSaveError('Please generate or enter a reply first.');
+    return;
+  }
+
+  setSaveLoading(true);
+  setSaveError('');
+  setSaveMessage('');
+
+  try {
+    const response = await fetch('http://127.0.0.1:8000/save-reply', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        ticket_id: Number(selectedTicketId),
+        reply_text: generatedDraft,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        typeof data.detail === 'string'
+          ? data.detail
+          : 'Failed to save reply.'
+      );
+    }
+
+    setSaveMessage(
+      `Reply saved successfully! Reply ID: ${data.reply_id}`
+    );
+  } catch (err) {
+    setSaveError(err.message);
+  } finally {
+    setSaveLoading(false);
+  }
+};
 
   // Fetch paginated tickets
   useEffect(() => {
@@ -281,11 +328,32 @@ const handleGenerateDraft = async () => {
       <h3>Generated Reply</h3>
 
       <textarea
-        value={generatedDraft}
-        readOnly
-        rows={10}
-        aria-label="Generated customer support reply"
-      />
+  value={generatedDraft}
+  onChange={(event) => {
+    setGeneratedDraft(event.target.value);
+    setSaveMessage('');
+    setSaveError('');
+  }}
+  rows={10}
+  maxLength={10000}
+  aria-label="Edit customer support reply"
+/>
+<div className="save-reply-controls">
+  <button
+    onClick={handleSaveReply}
+    disabled={saveLoading || !generatedDraft.trim()}
+  >
+    {saveLoading ? 'Saving...' : 'Save Approved Reply'}
+  </button>
+</div>
+
+{saveMessage && (
+  <p className="success">{saveMessage}</p>
+)}
+
+{saveError && (
+  <p className="error">{saveError}</p>
+)}
     </div>
   )}
 </section>
