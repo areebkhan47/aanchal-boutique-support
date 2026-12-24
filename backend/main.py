@@ -28,11 +28,16 @@ class SaveReplyRequest(BaseModel):
 # 1. File paths
 # --------------------------------------------------
 
+import os
+
 BASE_DIR = Path(__file__).resolve().parent
 
-DATABASE_PATH = BASE_DIR / "tickets.db"
-INDEX_PATH = BASE_DIR / "tickets.index"
-METADATA_PATH = BASE_DIR / "ticket_ids.npy"
+DATA_DIR = Path(os.getenv("DATA_DIR", str(BASE_DIR)))
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+DATABASE_PATH = DATA_DIR / "tickets.db"
+INDEX_PATH = DATA_DIR / "tickets.index"
+METADATA_PATH = DATA_DIR / "ticket_ids.npy"
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 

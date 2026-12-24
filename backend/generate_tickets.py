@@ -12,8 +12,13 @@ Faker.seed(42)
 random.seed(42)
 
 # Store the database beside this Python script.
+import os
+
 BASE_DIR = Path(__file__).resolve().parent
-DATABASE_PATH = BASE_DIR / "tickets.db"
+DATA_DIR = Path(os.getenv("DATA_DIR", str(BASE_DIR)))
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+DATABASE_PATH = DATA_DIR / "tickets.db"
 
 TICKET_COUNT = 50
 
