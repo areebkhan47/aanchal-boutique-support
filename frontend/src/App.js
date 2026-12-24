@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './App.css';
+const API_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000';
 
 function App() {
   // Existing ticket dashboard state
@@ -39,7 +40,7 @@ const handleSaveReply = async () => {
   setSaveMessage('');
 
   try {
-    const response = await fetch('http://127.0.0.1:8000/save-reply', {
+    const response = await fetch(`${API_URL}/save-reply`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -78,7 +79,7 @@ const handleSaveReply = async () => {
 
       try {
         const response = await fetch(
-          `http://127.0.0.1:8000/tickets?page=${page}&size=${size}`
+          `${API_URL}/tickets?page=${page}&size=${size}`
         );
 
         if (!response.ok) {
@@ -124,7 +125,7 @@ const handleSaveReply = async () => {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/similar?text=${encodeURIComponent(query)}`
+        `${API_URL}/similar?text=${encodeURIComponent(query)}`
       );
 
       const data = await response.json();
@@ -160,7 +161,7 @@ const handleGenerateDraft = async () => {
   setGeneratedDraft('');
 
   try {
-    const response = await fetch('http://127.0.0.1:8000/draft', {
+    const response = await fetch(`${API_URL}/draft`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
