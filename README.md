@@ -437,3 +437,74 @@ from the frontend directory.
 ## License
 
 This project is distributed under the license included in the repository. See the `LICENSE` file for details.
+
+
+ ## Safety, Automated Testing and Performance
+
+1. Safety Filter
+
+Implemented a keyword-based safety filter in backend/safety.py.
+
+Blocks inappropriate language and possible personal information, including email addresses and phone numbers.
+
+Integrated the safety filter into the /draft API.
+
+Unsafe generated replies are replaced with a safe fallback message.
+
+2. Automated Testing
+
+Automated tests were implemented using pytest.
+
+Test coverage includes:
+
+Safety filter validation.
+
+Similarity search functionality.
+
+AI-generated draft functionality.
+
+Test Results:
+
+Total tests: 17
+
+Passed: 17
+
+Failed: 0
+
+Run tests using:
+
+python -m pytest -v
+
+3. Performance Testing
+
+A load-testing script was implemented in backend/load_test.py to send 10 consecutive requests to the /draft API and measure response times.
+
+Latest recorded benchmark (80-token configuration):
+
+Total requests: 10
+
+Successful requests: 10
+
+Failed requests: 0
+
+Average response time: 6.06 seconds
+
+Minimum response time: 5.40 seconds
+
+Maximum response time: 6.70 seconds
+
+Run the performance test using:
+
+python load_test.py
+
+4. Performance Limitation
+
+The target response time was 2 seconds or less. However, the target was not achieved because local Qwen2.5 1.5B inference is running on the CPU.
+
+Hardware investigation using ollama ps showed 100% CPU usage. The available graphics hardware was Intel UHD Graphics 620, with no NVIDIA GPU detected.
+
+Therefore, response generation is limited by the available hardware and local inference speed.
+
+The token limit was subsequently changed from 80 to 100 for further quality testing. This configuration has not yet been benchmarked, so the performance figures above represent the earlier 80-token configuration.
+
+Conclusion: Safety filtering, automated testing and performance measurement have been implemented successfully. All 17 automated tests passed, and all 10 requests in the recorded benchmark succeeded. The 2-second performance target remains unmet due to hardware limitations.
