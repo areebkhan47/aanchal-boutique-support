@@ -1,6 +1,7 @@
 import os
 import re
 import requests
+from backend.tests.test_draft import client
 from groq import Groq
 
 # AI provider configuration
@@ -118,20 +119,27 @@ def generate_with_groq(prompt):
             {
                 "role": "system",
                 "content": (
-                    "You are a professional and careful "
-                    "customer support representative."
-                )
+                "You are a professional and careful "
+                "customer support representative."
+            )
             },
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ],
-        temperature=0.2,
-        max_completion_tokens=300
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ],
+    temperature=0.2,
+    max_completion_tokens=500,
+    include_reasoning=False,
+    reasoning_effort="low"
     )
 
-    return completion.choices[0].message.content.strip()
+    reply = completion.choices[0].message.content
+
+    if not reply:
+        raise ValueError("Groq returned an empty reply.")
+
+    return reply.strip()
 
 
 def generate_reply(customer_message):
