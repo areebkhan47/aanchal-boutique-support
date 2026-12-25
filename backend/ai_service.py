@@ -128,7 +128,7 @@ def generate_with_groq(prompt):
             }
         ],
         temperature=0.2,
-        max_completion_tokens=150
+        max_completion_tokens=300
     )
 
     return completion.choices[0].message.content.strip()
@@ -164,8 +164,10 @@ def generate_reply(customer_message):
             return reply
 
         print(
-            f"Attempt {attempt + 1}: "
-            "Reply failed validation. Retrying..."
+        f"Attempt {attempt + 1}: Reply rejected. "
+        f"Word count: {len(reply.split())}. "
+        f"Empty: {not bool(reply.strip())}. "
+        f"Placeholder: {bool(re.search(r'\[[^\]]*\]', reply))}"
         )
 
     raise ValueError(
