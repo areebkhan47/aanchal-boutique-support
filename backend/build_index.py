@@ -20,7 +20,7 @@ METADATA_PATH = DATA_DIR / "ticket_ids.npy"
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
 
-def build_index():
+def build_index(model=None):
     # Check that the database exists
     if not DATABASE_PATH.exists():
         raise FileNotFoundError(
@@ -50,8 +50,10 @@ def build_index():
     print(f"Loaded {len(rows)} tickets from SQLite.")
     print(f"Loading embedding model: {MODEL_NAME}")
 
-    # Load the pretrained model
-    model = SentenceTransformer(MODEL_NAME)
+    
+    # Load the model only if one was not provided.
+    if model is None:
+        model = SentenceTransformer(MODEL_NAME)
 
     # Convert ticket bodies into normalized vectors
     embeddings = model.encode(

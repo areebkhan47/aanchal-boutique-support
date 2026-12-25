@@ -164,17 +164,27 @@ def generate_ticket():
 
 
 def generate_tickets():
-    """Create the database and insert 50 sample tickets."""
+    """Create sample tickets only when the database is empty."""
+
     with sqlite3.connect(DATABASE_PATH) as connection:
         create_database(connection)
 
-        # Make repeated runs safe: replace the sample dataset.
-        connection.execute("DELETE FROM tickets")
-        connection.execute(
-            "DELETE FROM sqlite_sequence WHERE name = 'tickets'"
-        )
+        total = connection.execute(
+            "SELECT COUNT(*) FROM tickets"
+        ).fetchone()[0]
 
-        tickets = [generate_ticket() for _ in range(TICKET_COUNT)]
+        # Preserve existing tickets and saved replies.
+        if total > 0:
+            print(
+                f"Database already contains {total} tickets. "
+                "Skipping ticket generation."
+            )
+            return
+
+        tickets = [
+            generate_ticket()
+            for _ in range(TICKET_COUNT)
+        ]
 
         connection.executemany(
             """
@@ -198,7 +208,6 @@ def generate_tickets():
 
     print(f"Successfully generated {total} support tickets.")
     print(f"Database location: {DATABASE_PATH}")
-
-
+    
 if __name__ == "__main__":
     generate_tickets()

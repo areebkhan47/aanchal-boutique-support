@@ -11,6 +11,8 @@ from pydantic import BaseModel
 from requests.exceptions import RequestException
 
 from ai_service import generate_reply
+from generate_tickets import generate_tickets
+from build_index import build_index
 
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -50,12 +52,22 @@ app = FastAPI(title="Aanchal Boutique Support API")
 
 
 # Allow React to communicate with FastAPI.
+FRONTEND_ORIGINS = os.getenv("FRONTEND_ORIGINS", "")
+
+allowed_origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+
+allowed_origins.extend(
+    origin.strip()
+    for origin in FRONTEND_ORIGINS.split(",")
+    if origin.strip()
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -71,24 +83,22 @@ faiss_index = None
 ticket_ids = None
 
 
-@app.on_event("startup")
 def load_search_resources():
-    """Load the embedding model and FAISS index when the API starts."""
+    """Load or automatically build the FAISS search resources."""
 
     global embedding_model, faiss_index, ticket_ids
-
-    # Check that the index-building script has been run.
-    if not INDEX_PATH.exists() or not METADATA_PATH.exists():
-        print(
-            "Similarity search is unavailable. "
-            "Run build_index.py to create the index files."
-        )
-        return
 
     try:
         print("Loading embedding model...")
 
         embedding_model = SentenceTransformer(MODEL_NAME)
+
+        # Build the index if either required file is missing.
+        if not INDEX_PATH.exists() or not METADATA_PATH.exists():
+
+            print("FAISS index not found. Building a new index...")
+
+            build_index(embedding_model)
 
         print("Loading FAISS index...")
 
@@ -96,7 +106,6 @@ def load_search_resources():
 
         ticket_ids = np.load(METADATA_PATH)
 
-        # Verify that every indexed vector has a corresponding ticket ID.
         if faiss_index.ntotal != len(ticket_ids):
             raise ValueError(
                 "FAISS index size does not match the ticket-ID mapping."
@@ -110,8 +119,6 @@ def load_search_resources():
         ticket_ids = None
 
         print(f"Could not initialize AI search: {error}")
-
-
 # --------------------------------------------------
 # 4. Database connection
 # --------------------------------------------------
@@ -140,9 +147,19 @@ def create_replies_table():
 
         connection.commit()
 
-@app.on_event("startup")
+
 def initialize_replies_table():
     create_replies_table()
+
+@app.on_event("startup")
+def initialize_storage():
+    print("Initializing database...")
+    
+    generate_tickets()
+    initialize_replies_table()
+    load_search_resources()
+
+    print("Storage initialization completed.")
 
 
 # --------------------------------------------------
