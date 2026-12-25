@@ -1,7 +1,6 @@
 import os
 import re
 import requests
-from backend.tests.test_draft import client
 from groq import Groq
 
 # AI provider configuration
