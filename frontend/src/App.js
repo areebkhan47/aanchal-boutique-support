@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './App.css';
-const API_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000';
+const API_URL = 'https://aanchal-boutique-support-production.up.railway.app';
 
 function App() {
   // Existing ticket dashboard state
